@@ -1,0 +1,7 @@
+# Data pipeline and evaluation -- pure Python, no GPU needed.
+pytest>=8.0
+
+# Training and inference. Install these only on a GPU machine; unsloth pins a
+# matching torch/CUDA build, so let it lead:
+#   pip install unsloth
+#   pip install transformers datasets trl peft accelerate

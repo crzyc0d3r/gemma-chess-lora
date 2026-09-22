@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Training artefacts
+outputs/
+adapters/
+checkpoint-*/
+wandb/
+runs/
+
+# Cached datasets and weights
+.cache/
+*.safetensors
+*.gguf

@@ -1,4 +1,4 @@
-# gemma-chess-lora
+# Chess move reconstruction with Gemma and LoRA
 
 Teach a **270M-parameter** language model one narrow skill — reconstructing a
 missing chess move — with LoRA adapters, then run the result locally in about
@@ -38,41 +38,7 @@ GPU and the saved adapters are a few megabytes, not a model copy.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph prep["Data pipeline (CPU, chesslora/data.py)"]
-        HF[("Chess games<br/>Hugging Face dataset")]
-        PM["parse_moves()<br/>list or movetext → moves"]
-        MM["mask_one_move()<br/>hide one move,<br/>never the opening"]
-        BE["build_example()<br/>prompt + answer"]
-        FC["format_conversation()<br/>system / user / assistant"]
-        HF --> PM --> MM --> BE --> FC
-    end
-
-    subgraph train["train.py (GPU)"]
-        SD["standardize_data_formats()<br/>+ chat template"]
-        LM["Base model<br/>frozen weights"]
-        LORA["LoRA adapters<br/>r=8, attention + MLP"]
-        T["SFTTrainer"]
-        SD --> T
-        LM --> LORA --> T
-        T --> AD[("adapters/<br/>a few MB")]
-    end
-
-    subgraph eval["infer.py (CPU or GPU)"]
-        B["base model"]
-        T2["base + adapters"]
-        EX["extract_move()<br/>tolerant of prose"]
-        SC["score_predictions()<br/>accuracy · well_formed"]
-        B --> EX
-        T2 --> EX --> SC --> TAB["before/after table"]
-    end
-
-    FC --> SD
-    AD --> T2
-    HF -.->|held out, different seed| B
-    HF -.-> T2
-```
+![Chess move reconstruction with Gemma and LoRA · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
@@ -95,15 +61,15 @@ minutes on it.
 **Tests and the data pipeline** — no GPU, no downloads:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m pytest tests -q
 ```
 
 **Train** (one GPU):
 
 ```bash
-pip install unsloth
-pip install transformers datasets trl peft accelerate
+python -m pip install unsloth
+python -m pip install transformers datasets trl peft accelerate
 
 python train.py --max-steps 500
 ```
